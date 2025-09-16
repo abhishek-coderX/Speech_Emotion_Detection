@@ -1,0 +1,7 @@
+pandas
+librosa
+scikit-learn
+tensorflow
+flask
+numpy
+resampy

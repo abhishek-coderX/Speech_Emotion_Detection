@@ -86,5 +86,41 @@ def predict():
         if temp_upload_path and os.path.exists(temp_upload_path):
             os.remove(temp_upload_path)
 
+@app.route('/predict_batch', methods=['POST'])
+def predict_batch():
+    if 'files' not in request.files:
+        return jsonify({'error': 'No file part'})
+
+    files = request.files.getlist('files')
+    
+    if not files or all(f.filename == '' for f in files):
+        return jsonify({'error': 'No selected files'})
+
+    results = []
+    for file in files:
+        temp_upload_path = None
+        try:
+            temp_upload_path = os.path.join('uploads', "temp_" + file.filename)
+            file.save(temp_upload_path)
+
+            features = extract_features(temp_upload_path)
+            
+            if features is not None:
+                features = scaler.transform(features.reshape(1, -1))
+                prediction = model.predict(features)
+                emotion = encoder.inverse_transform(prediction)[0]
+                results.append({'file': file.filename, 'emotion': emotion})
+            else:
+                results.append({'file': file.filename, 'emotion': 'Error processing file'})
+
+        except Exception as e:
+            print(f"Error during batch prediction for {file.filename}: {e}")
+            results.append({'file': file.filename, 'emotion': 'Prediction failed'})
+        finally:
+            if temp_upload_path and os.path.exists(temp_upload_path):
+                os.remove(temp_upload_path)
+
+    return jsonify({'results': results})
+
 if __name__ == '__main__':
     app.run(debug=True)

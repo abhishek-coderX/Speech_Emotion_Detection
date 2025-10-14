@@ -3,210 +3,420 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Speech Emotion Recognition</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <title>Speech Emotion Detection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary-color: #367BF5;
+            --primary-hover: #2a62c4;
+            --secondary-color: #6c757d;
+            --accent-color: #28a745;
+            --accent-hover: #218838;
+            --bg-color: #f4f7fc;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --light-text: #666;
+            --border-color: #e0e0e0;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+            --font-family: 'Poppins', sans-serif;
+        }
         body {
-            font-family: 'Poppins', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
             margin: 0;
-            /* background-image: url('https://www.artsology.com/images/investigations/pieter-van-laer-fear.jpg'); */
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            /* color: #fff; */
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
         }
-        .container {
-            background: rgba(0, 0, 0, 0.75);
-            padding: 2.5rem;
-            border-radius: 15px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+        .main-container {
+            width: 100%;
+            max-width: 1000px;
+            transition: all 0.4s ease-in-out;
+        }
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* --- Home Page --- */
+        .home-header {
             text-align: center;
-            width: 450px;
-            transition: all 0.3s ease;
-            color: #fff;
+            margin-bottom: 3rem;
         }
-        h1 {
-            margin-bottom: 1.5rem;
-            font-weight: 600;
-            color: #333;
-        }
-        #upload-form {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .file-upload-wrapper {
-            position: relative;
-            width: 100%;
-            height: 100px;
-            border: 2px dashed #007bff;
-            border-radius: 10px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-            margin-bottom: 1.5rem;
-        }
-        .file-upload-wrapper:hover {
-            background-color: #f0f8ff;
-        }
-        #file-input {
-            opacity: 0;
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-        }
-        .file-upload-text {
-            color: #007bff;
-            font-weight: 600;
-        }
-        #file-name {
-            margin-top: -1rem;
-            margin-bottom: 1rem;
-            font-style: italic;
-            color: #555;
-        }
-        button {
-            padding: 0.75rem 2rem;
-            border: none;
-            background-color: #007bff;
-            color: white;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-family: 'Poppins', sans-serif;
-            transition: background-color 0.3s ease;
-        }
-        button:hover {
-            background-color: #0056b3;
-        }
-        #result {
-            margin-top: 2rem;
-            font-size: 1.5rem;
-            font-weight: 600;
-            min-height: 80px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-        }
-        #result-emoji {
+        .home-header .logo {
             font-size: 3rem;
+            color: var(--primary-color);
             margin-bottom: 0.5rem;
         }
-        audio {
-            width: 100%;
-            margin-top: 1.5rem;
-            border-radius: 5px;
+        .home-header h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin: 0 0 0.5rem 0;
         }
-        .hidden {
-            display: none;
+        .home-header p {
+            font-size: 1.1rem;
+            color: var(--light-text);
+        }
+        .nav-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        .nav-card {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+        .nav-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        .nav-card .icon {
+            font-size: 3.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+        .nav-card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        /* --- Analysis Pages --- */
+        .analysis-page .page-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .back-button {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+            cursor: pointer;
+            margin-right: 1rem;
+            transition: color 0.2s;
+        }
+        .back-button:hover {
+            color: var(--primary-color);
+        }
+        .analysis-page h1 {
+            font-size: 2rem;
+            margin: 0;
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+        /* --- Forms & Buttons --- */
+        .file-input-wrapper { text-align: center; padding: 2rem; border: 2px dashed var(--border-color); border-radius: 12px; margin-bottom: 1.5rem; }
+        input[type="file"] { display: none; }
+        .file-label { background-color: var(--primary-color); color: white; padding: 12px 20px; border-radius: 8px; cursor: pointer; transition: background-color 0.2s; font-weight: 500; }
+        .file-label:hover { background-color: var(--primary-hover); }
+        .file-name { display: block; margin-top: 1rem; color: var(--light-text); }
+        .action-button { width: 100%; padding: 1rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1.1rem; font-weight: 600; transition: all 0.2s; }
+        .action-button.primary { background-color: var(--accent-color); color: white; }
+        .action-button.primary:hover { background-color: var(--accent-hover); }
+        .action-button.secondary { background-color: var(--secondary-color); color: white; }
+        .action-button.secondary:hover { background-color: var(--border-color); color: var(--text-color); }
+        .action-button:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        /* --- Results & Tables --- */
+        .result-box { margin-top: 1.5rem; padding: 1.5rem; font-size: 1.5rem; font-weight: 600; background-color: var(--bg-color); border-radius: 12px; text-align: center; }
+        .results-table { width: 100%; border-collapse: collapse; }
+        .results-table th, .results-table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .results-table thead th { background-color: var(--bg-color); font-weight: 600; }
+        .results-table tbody tr:nth-child(even) { background-color: var(--bg-color); }
+        .results-table tbody tr:hover { background-color: #e9effc; }
+        #progress-container { width: 100%; background-color: var(--border-color); border-radius: 8px; overflow: hidden; margin: 1.5rem 0; }
+        #progress-bar { width: 0%; height: 24px; background-color: var(--primary-color); text-align: center; line-height: 24px; color: white; transition: width 0.4s ease; font-weight: 500; }
+        
+        /* Summary Stats */
+        .summary-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .stat-card { background-color: var(--bg-color); padding: 1.5rem; border-radius: 12px; text-align: center; }
+        .stat-card h3 { margin: 0 0 0.5rem 0; font-size: 1rem; color: var(--light-text); font-weight: 500; }
+        .stat-card p { margin: 0; font-size: 2rem; font-weight: 600; color: var(--primary-color); }
+        .emotion-distribution { grid-column: 1 / -1; }
+        .emotion-tag { display: inline-block; padding: 0.5rem 1rem; margin: 0.25rem; background-color: var(--border-color); border-radius: 16px; font-weight: 500; }
+
+        /* Responsiveness */
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            .nav-cards { grid-template-columns: 1fr; }
+            .analysis-page h1 { font-size: 1.5rem; }
+            .card { padding: 1.5rem; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Speech Emotion Recognition</h1>
-        <p>Upload an audio file to predict its emotion.</p>
-        <form id="upload-form">
-            <div class="file-upload-wrapper">
-                <input type="file" id="file-input" name="file" accept="audio/*">
-                <span class="file-upload-text">Click to upload an audio file</span>
+    <div class="main-container">
+        <!-- Home Page -->
+        <div id="home-page" class="page active">
+            <div class="home-header">
+                <div class="logo"><i class="fas fa-smile-beam"></i></div>
+                <h1>Speech Emotion Detection</h1>
+                <p>Analyze your audio feedback easily and effectively.</p>
             </div>
-            <p id="file-name"></p>
-            <button type="submit">Predict Emotion</button>
-        </form>
+            <div class="nav-cards">
+                <div class="nav-card" onclick="navigateTo('single-upload-page')">
+                    <div class="icon"><i class="fas fa-microphone-alt"></i></div>
+                    <h2>Single File Analysis</h2>
+                </div>
+                <div class="nav-card" onclick="navigateTo('batch-upload-page')">
+                    <div class="icon"><i class="fas fa-layer-group"></i></div>
+                    <h2>Batch Upload</h2>
+                </div>
+            </div>
+        </div>
 
-        <audio id="audio-preview" controls class="hidden"></audio>
+        <!-- Single File Analysis Page -->
+        <div id="single-upload-page" class="page analysis-page">
+            <div class="page-header">
+                <button class="back-button" onclick="navigateTo('home-page')"><i class="fas fa-arrow-left"></i></button>
+                <h1>Single File Analysis</h1>
+            </div>
+            <div class="card">
+                <form id="upload-form">
+                    <div class="file-input-wrapper">
+                        <input type="file" id="file-input" name="file" accept="audio/*" required>
+                        <label for="file-input" class="file-label"><i class="fas fa-upload"></i> Choose Audio File</label>
+                        <span id="file-name" class="file-name">No file selected</span>
+                    </div>
+                    <button type="submit" id="analyze-button" class="action-button primary">Analyze</button>
+                </form>
+                <audio id="audio-player" controls style="width:100%; margin-top:1.5rem; display:none;"></audio>
+                <div id="result" class="result-box" style="display:none;"></div>
+            </div>
+        </div>
 
-        <div id="result">
-            <div id="result-emoji"></div>
-            <div id="result-text"></div>
+        <!-- Batch Upload Page -->
+        <div id="batch-upload-page" class="page analysis-page">
+            <div class="page-header">
+                <button class="back-button" onclick="navigateTo('home-page')"><i class="fas fa-arrow-left"></i></button>
+                <h1>Batch Upload Analysis</h1>
+            </div>
+            <div class="card">
+                <form id="batch-upload-form">
+                    <div class="file-input-wrapper">
+                        <input type="file" id="batch-file-input" name="files" accept="audio/*" multiple required>
+                        <label for="batch-file-input" class="file-label"><i class="fas fa-folder-open"></i> Choose Audio Files</label>
+                        <span id="batch-file-name" class="file-name">No files selected</span>
+                    </div>
+                    <div id="progress-container" style="display:none;">
+                        <div id="progress-bar">0%</div>
+                    </div>
+                    <button type="submit" id="batch-analyze-button" class="action-button primary">Analyze Batch</button>
+                </form>
+            </div>
+            <div id="batch-results-container" class="card" style="display:none;">
+                <h2>Analysis Results</h2>
+                <div id="summary-stats" class="summary-stats-grid"></div>
+                <div style="overflow-x:auto;">
+                    <table class="results-table">
+                        <thead>
+                            <tr><th>File Name</th><th>Detected Emotion</th></tr>
+                        </thead>
+                        <tbody id="batch-results-body"></tbody>
+                    </table>
+                </div>
+                <button id="download-report-button" class="action-button secondary" style="display:none;">Download Report (CSV)</button>
+            </div>
         </div>
     </div>
 
     <script>
-        const uploadForm = document.getElementById('upload-form');
-        const fileInput = document.getElementById('file-input');
-        const fileNameDisplay = document.getElementById('file-name');
-        const audioPreview = document.getElementById('audio-preview');
-        const resultTextDiv = document.getElementById('result-text');
-        const resultEmojiDiv = document.getElementById('result-emoji');
+        let lastBatchResults = [];
 
-        const emotionEmojis = {
-            'happy': '😄',
-            'sad': '😢',
-            'angry': '😠',
-            'fearful': '😨',
-            'disgust': '🤢',
-            'surprised': '😮',
-            'neutral': '😐',
-            'calm': '😌'
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        const getEmotionEmoji = (emotion) => { 
+            const emojis = { 'happy': '😊', 'sad': '😢', 'angry': '😠', 'fearful': '😨', 'disgust': '🤢', 'surprised': '😮', 'neutral': '😐', 'calm': '😌' }; 
+            return emojis[emotion.toLowerCase()] || '🤔'; 
         };
+
+        // --- Single File Logic ---
+        const form = document.getElementById('upload-form');
+        const fileInput = document.getElementById('file-input');
+        const fileNameSpan = document.getElementById('file-name');
+        const submitButton = document.getElementById('analyze-button');
+        const resultDiv = document.getElementById('result');
+        const audioPlayer = document.getElementById('audio-player');
 
         fileInput.addEventListener('change', () => {
             const file = fileInput.files[0];
             if (file) {
-                fileNameDisplay.textContent = file.name;
-                const objectUrl = URL.createObjectURL(file);
-                audioPreview.src = objectUrl;
-                audioPreview.classList.remove('hidden');
-                audioPreview.onended = () => {
-                    URL.revokeObjectURL(objectUrl);
-                }
+                fileNameSpan.textContent = file.name;
+                audioPlayer.src = URL.createObjectURL(file);
+                audioPlayer.style.display = 'block';
+                resultDiv.style.display = 'none';
             } else {
-                fileNameDisplay.textContent = '';
-                audioPreview.classList.add('hidden');
-                audioPreview.src = '';
+                fileNameSpan.textContent = 'No file selected';
+                audioPlayer.style.display = 'none';
             }
         });
 
-        uploadForm.addEventListener('submit', async (e) => {
+        form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const file = fileInput.files[0];
-            if (!file) {
-                resultTextDiv.textContent = 'Please select a file.';
-                resultEmojiDiv.textContent = '🤔';
-                return;
-            }
-            const formData = new FormData();
-            formData.append('file', file);
-            predict(formData);
-        });
-
-        async function predict(formData) {
-            resultTextDiv.textContent = 'Predicting...';
-            resultEmojiDiv.textContent = '🧠';
+            if (!fileInput.files[0]) { alert('Please select a file.'); return; }
+            const formData = new FormData(form);
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            resultDiv.style.display = 'none';
             try {
-                const response = await fetch('/predict', {
-                    method: 'POST',
-                    body: formData
-                });
+                const response = await fetch('/predict', { method: 'POST', body: formData });
                 const data = await response.json();
-                if (data.error) {
-                    resultTextDiv.textContent = `Error: ${data.error}`;
-                    resultEmojiDiv.textContent = '❌';
+                if (data.emotion) {
+                    resultDiv.innerHTML = `Emotion: ${data.emotion} ${getEmotionEmoji(data.emotion)}`;
                 } else {
-                    resultTextDiv.textContent = `Predicted Emotion: ${data.emotion}`;
-                    resultEmojiDiv.textContent = emotionEmojis[data.emotion.toLowerCase()] || '🤷';
+                    resultDiv.textContent = `Error: ${data.error || 'Prediction failed.'}`;
                 }
             } catch (error) {
-                console.error('Error:', error);
-                resultTextDiv.textContent = 'An error occurred during prediction.';
-                resultEmojiDiv.textContent = '❌';
+                resultDiv.textContent = 'Error: Could not connect to the server.';
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Analyze';
+                resultDiv.style.display = 'block';
             }
+        });
+
+        // --- Batch Upload Logic ---
+        const batchForm = document.getElementById('batch-upload-form');
+        const batchFileInput = document.getElementById('batch-file-input');
+        const batchFileNameSpan = document.getElementById('batch-file-name');
+        const batchSubmitButton = document.getElementById('batch-analyze-button');
+        const batchResultsContainer = document.getElementById('batch-results-container');
+        const batchResultsBody = document.getElementById('batch-results-body');
+        const summaryStatsDiv = document.getElementById('summary-stats');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const downloadBtn = document.getElementById('download-report-button');
+
+        batchFileInput.addEventListener('change', () => {
+            const numFiles = batchFileInput.files.length;
+            batchFileNameSpan.textContent = numFiles > 0 ? `${numFiles} file(s) selected` : 'No files selected';
+        });
+
+        batchForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (batchFileInput.files.length === 0) { alert('Please select one or more files.'); return; }
+            const formData = new FormData();
+            for (const file of batchFileInput.files) { formData.append('files', file); }
+
+            batchSubmitButton.disabled = true;
+            batchSubmitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            batchResultsContainer.style.display = 'none';
+            downloadBtn.style.display = 'none';
+            progressContainer.style.display = 'block';
+            progressBar.style.width = '0%';
+            progressBar.textContent = '0%';
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 5;
+                if (progress > 95) progress = 95;
+                progressBar.style.width = progress + '%';
+                progressBar.textContent = Math.round(progress) + '%';
+            }, 400);
+
+            try {
+                const response = await fetch('/predict_batch', { method: 'POST', body: formData });
+                const data = await response.json();
+                if (data.results) {
+                    lastBatchResults = data.results;
+                    displayBatchResults(data.results);
+                } else {
+                    alert(`Error: ${data.error || 'Batch prediction failed.'}`);
+                }
+            } catch (error) {
+                alert('Error: Could not connect to the server.');
+            } finally {
+                clearInterval(interval);
+                progressBar.style.width = '100%';
+                progressBar.textContent = '100%';
+                setTimeout(() => { progressContainer.style.display = 'none'; }, 1500);
+                batchSubmitButton.disabled = false;
+                batchSubmitButton.textContent = 'Analyze Batch';
+            }
+        });
+
+        function displayBatchResults(results) {
+            batchResultsBody.innerHTML = '';
+            const emotionCounts = {};
+            results.forEach(result => {
+                const emoji = getEmotionEmoji(result.emotion);
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${result.file}</td><td>${result.emotion} ${emoji}</td>`;
+                batchResultsBody.appendChild(row);
+                if (!result.emotion.startsWith('Error')) {
+                    emotionCounts[result.emotion] = (emotionCounts[result.emotion] || 0) + 1;
+                }
+            });
+            displaySummaryStats(results.length, emotionCounts);
+            batchResultsContainer.style.display = 'block';
+            downloadBtn.style.display = 'block';
         }
+
+        function displaySummaryStats(totalFiles, emotionCounts) {
+            const mostFrequent = Object.keys(emotionCounts).length > 0 ? Object.keys(emotionCounts).reduce((a, b) => emotionCounts[a] > emotionCounts[b] ? a : b) : 'N/A';
+            let distributionHTML = '';
+            for (const [emotion, count] of Object.entries(emotionCounts)) {
+                distributionHTML += `<span class="emotion-tag">${getEmotionEmoji(emotion)} ${emotion}: ${count}</span>`;
+            }
+            summaryStatsDiv.innerHTML = `
+                <div class="stat-card"><h3>Total Files</h3><p>${totalFiles}</p></div>
+                <div class="stat-card"><h3>Most Frequent</h3><p>${getEmotionEmoji(mostFrequent)} ${mostFrequent}</p></div>
+                <div class="stat-card emotion-distribution"><h3>Emotion Distribution</h3><div>${distributionHTML || 'No data'}</div></div>
+            `;
+        }
+
+        downloadBtn.addEventListener('click', () => {
+            if (lastBatchResults.length === 0) { alert('No results to export.'); return; }
+            const emotionCounts = {};
+            lastBatchResults.forEach(r => {
+                if (!r.emotion.startsWith('Error')) {
+                    emotionCounts[r.emotion] = (emotionCounts[r.emotion] || 0) + 1;
+                }
+            });
+            const mostFrequent = Object.keys(emotionCounts).length > 0 ? Object.keys(emotionCounts).reduce((a, b) => emotionCounts[a] > emotionCounts[b] ? a : b) : 'N/A';
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "File Name,Detected Emotion\r\n";
+            lastBatchResults.forEach(row => {
+                csvContent += `${row.file},${row.emotion}\r\n`;
+            });
+            csvContent += "\r\n--- Summary ---\r\n";
+            csvContent += `Total Files,${lastBatchResults.length}\r\n`;
+            csvContent += `Most Frequent Emotion,${mostFrequent}\r\n`;
+            Object.entries(emotionCounts).forEach(([emotion, count]) => {
+                csvContent += `${emotion},${count}\r\n`;
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "emotion_analysis_report.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
     </script>
 </body>
 </html>

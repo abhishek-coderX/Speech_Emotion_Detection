@@ -71,6 +71,7 @@ print(f"Training set size: {x_train.shape[0]}")
 print(f"Test set size: {x_test.shape[0]}")
 
 # Scale the features
+
 scaler = StandardScaler()
 x_train = scaler.fit_transform(x_train)
 x_test = scaler.transform(x_test)
